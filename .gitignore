@@ -1,0 +1,7 @@
+/target
+Cargo.lock
+*.png
+*.wav
+*.bin
+*.raw
+*.cadu
