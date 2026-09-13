@@ -10,6 +10,8 @@ pub mod reed_solomon;
 pub mod scrambler;
 
 pub use constants::*;
+#[cfg(feature = "wasm")]
+use image::GenericImageView;
 use std::path::Path;
 
 /// Configuración de codificación LRPT
