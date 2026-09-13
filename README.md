@@ -62,14 +62,20 @@ cargo build --lib --target wasm32-unknown-unknown --features wasm --release
 ## 🖥️ Uso como CLI
 
 ```bash
-# Codificar una sola imagen a WAV I/Q (288 kHz)
-lrpt-cli imagen.png -o señal_lrpt.wav
+# 1 imagen: duplicada en los 3 canales  a WAV I/Q (288 kHz)
+lrpt-cli imagen.png -o senal_lrpt.wav
 
-# Codificar 3 canales individuales
-lrpt-cli canal1.png --input-ch2 canal2.png --input-ch3 canal3.png -o señal_lrpt.wav
+# 1 imagen a color: separada automáticamente en canales R (ch1), G (ch2) y B (ch3) a WAV I/Q (288 kHz)
+lrpt-cli foto_color.png --rgb -o senal_lrpt.wav
 
-# Codificar imagen a color separando canales R, G, B
-lrpt-cli color.png --rgb -o señal_lrpt.wav
+# 2 imágenes distintas (ch1=img1, ch2=ch3=img2): recorta a la altura mínima automáticamente a WAV I/Q (288 kHz)
+lrpt-cli canal1.png canal2.png -o senal_lrpt.wav
+
+# 3 imágenes distintas (ch1=img1, ch2=img2, ch3=img3): recorta a la altura mínima automáticamente a WAV I/Q (288 kHz)
+lrpt-cli canal1.png canal2.png canal3.png -o senal_lrpt.wav
+
+# También compatible con flags explícitos a WAV I/Q (288 kHz)
+lrpt-cli canal1.png --input-ch2 canal2.png --input-ch3 canal3.png -o senal_lrpt.wav
 
 # Streaming directo a SDR (HackRF) por tubería stdout
 lrpt-cli imagen.png --stdout --stdout-format int8 | hackrf_transfer -t - -f 137100000 -s 288000 -a 1 -x 32
