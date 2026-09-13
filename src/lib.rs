@@ -10,7 +10,6 @@ pub mod reed_solomon;
 pub mod scrambler;
 
 pub use constants::*;
-use image::GenericImageView;
 use std::path::Path;
 
 /// Configuración de codificación LRPT
@@ -134,19 +133,29 @@ pub fn process_lrpt_files<P: AsRef<Path>>(
     let channels = if is_rgb {
         let (r, g, b) = imaging::load_image_rgb(input_path.as_ref())?;
         [r, g, b]
-    } else {
+    } else if input_ch2.is_none() && input_ch3.is_none() {
         let ch1 = imaging::load_image(input_path.as_ref())?;
-        let h = ch1.len() as u32;
-        let ch2 = if let Some(ref p) = input_ch2 {
-            imaging::load_image_to_height(p.as_ref(), h)?
+        [ch1.clone(), ch1.clone(), ch1]
+    } else {
+        let mut ch1 = imaging::load_image(input_path.as_ref())?;
+        let mut ch2 = if let Some(ref p) = input_ch2 {
+            imaging::load_image(p.as_ref())?
         } else {
             ch1.clone()
         };
-        let ch3 = if let Some(ref p) = input_ch3 {
-            imaging::load_image_to_height(p.as_ref(), h)?
+        let mut ch3 = if let Some(ref p) = input_ch3 {
+            imaging::load_image(p.as_ref())?
         } else {
             ch1.clone()
         };
+
+        let raw_min = ch1.len().min(ch2.len()).min(ch3.len());
+        let aligned_min = (raw_min / MCU_SIZE) * MCU_SIZE;
+
+        ch1.truncate(aligned_min);
+        ch2.truncate(aligned_min);
+        ch3.truncate(aligned_min);
+
         [ch1, ch2, ch3]
     };
 

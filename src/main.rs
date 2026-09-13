@@ -110,22 +110,25 @@ impl Default for StdoutFormat {
 }
 
 #[derive(Parser, Debug)]
-#[command(name = "lrpt-encoder")]
+#[command(name = "lrpt-cli")]
 #[command(author, version, about = "Encode images into Meteor-M N2-4 LRPT digital signals", long_about = None)]
 struct Args {
-    /// Input image file (JPEG/PNG) - used for all 3 channels if no separate inputs given
-    #[arg(value_name = "INPUT_IMAGE")]
-    input: Option<PathBuf>,
+    /// Input image(s) (JPEG/PNG) - 1 to 3 images:
+    ///   1 image  -> duplicated across all 3 channels (or split into R/G/B if --rgb is used)
+    ///   2 images -> channel 1 = image 1, channels 2 & 3 = image 2 (cut to min height)
+    ///   3 images -> channel 1 = image 1, channel 2 = image 2, channel 3 = image 3 (cut to min height)
+    #[arg(value_name = "INPUT_IMAGE", num_args = 0..=3)]
+    images: Vec<PathBuf>,
 
     /// Output file (WAV for I/Q, or .raw/.bin for raw float32 I/Q)
     #[arg(short = 'o', long = "output", value_name = "OUTPUT_FILE")]
     output: Option<PathBuf>,
 
-    /// Input image for channel 2 (green/near-IR)
+    /// Input image for channel 2 (alternative to positional arguments)
     #[arg(long, value_name = "IMAGE_CH2")]
     input_ch2: Option<PathBuf>,
 
-    /// Input image for channel 3 (thermal IR)
+    /// Input image for channel 3 (alternative to positional arguments)
     #[arg(long, value_name = "IMAGE_CH3")]
     input_ch3: Option<PathBuf>,
 
@@ -352,34 +355,65 @@ fn encode_channels(channels: &[Vec<Vec<u8>>; 3], args: &Args) -> Vec<(f32, f32)>
 
 /// Load channel data from file arguments
 fn load_channels(args: &Args) -> Result<[Vec<Vec<u8>>; 3], Box<dyn std::error::Error>> {
-    let input = args
-        .input
-        .as_ref()
-        .ok_or("Input image is required for file mode")?;
+    if args.images.is_empty() {
+        return Err("Input image is required for file mode".into());
+    }
 
     if args.rgb {
-        // Split color image into R, G, B channels
-        let (r, g, b) = imaging::load_image_rgb(input.as_path())?;
+        if args.images.len() > 1 {
+            eprintln!("Warning: --rgb specified with multiple images; using only the first image for RGB channels.");
+        }
+        let (r, g, b) = imaging::load_image_rgb(args.images[0].as_path())?;
         return Ok([r, g, b]);
     }
 
-    // Load channel 1
-    let ch1 = imaging::load_image(input.as_path())?;
-    let height = ch1.len() as u32;
+    let p1 = &args.images[0];
+    let p2 = if args.images.len() >= 2 {
+        Some(&args.images[1])
+    } else {
+        args.input_ch2.as_ref()
+    };
+    let p3 = if args.images.len() >= 3 {
+        Some(&args.images[2])
+    } else {
+        args.input_ch3.as_ref()
+    };
 
-    // Load channel 2 (or duplicate ch1)
-    let ch2 = if let Some(ref path) = args.input_ch2 {
-        imaging::load_image_to_height(path.as_path(), height)?
+    // Case 1: Only 1 image provided without separate channel flags -> Duplicate to all 3 channels
+    if p2.is_none() && p3.is_none() {
+        let ch1 = imaging::load_image(p1.as_path())?;
+        return Ok([ch1.clone(), ch1.clone(), ch1]);
+    }
+
+    // Case 2: Multiple images -> Load each independently (aspect ratio preserved at 1568px width)
+    let mut ch1 = imaging::load_image(p1.as_path())?;
+    let mut ch2 = if let Some(p) = p2 {
+        imaging::load_image(p.as_path())?
+    } else {
+        ch1.clone()
+    };
+    let mut ch3 = if let Some(p) = p3 {
+        imaging::load_image(p.as_path())?
+    } else if p2.is_some() {
+        ch2.clone()
     } else {
         ch1.clone()
     };
 
-    // Load channel 3 (or duplicate ch1)
-    let ch3 = if let Some(ref path) = args.input_ch3 {
-        imaging::load_image_to_height(path.as_path(), height)?
-    } else {
-        ch1.clone()
-    };
+    // Cut to minimum height across all channels, aligned to MCU_SIZE (8 px)
+    let raw_min = ch1.len().min(ch2.len()).min(ch3.len());
+    let aligned_min = (raw_min / MCU_SIZE) * MCU_SIZE;
+
+    if ch1.len() != ch2.len() || ch1.len() != ch3.len() {
+        eprintln!(
+            "Channel heights differ (ch1: {}px, ch2: {}px, ch3: {}px). Cutting to minimum {}px (MCU-aligned).",
+            ch1.len(), ch2.len(), ch3.len(), aligned_min
+        );
+    }
+
+    ch1.truncate(aligned_min);
+    ch2.truncate(aligned_min);
+    ch3.truncate(aligned_min);
 
     Ok([ch1, ch2, ch3])
 }

@@ -46,6 +46,7 @@ pub fn load_image(path: &Path) -> Result<Vec<Vec<u8>>, Box<dyn std::error::Error
 }
 
 /// Load an image and resize to a specific height (for matching channel heights)
+#[allow(dead_code)]
 pub fn load_image_to_height(
     path: &Path,
     target_height: u32,
