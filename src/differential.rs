@@ -1,9 +1,8 @@
-/// NRZ-M differential encoding helpers for LRPT.
-///
-/// SatDump's Meteor M2-x 72k chain applies NRZ-M decoding on Viterbi output
-/// bits before deframing. To interoperate, we encode CADU bits with NRZ-M
-/// before convolutional coding.
-
+﻿//! NRZ-M differential encoding helpers for LRPT.
+//!
+//! SatDump's Meteor M2-x 72k chain applies NRZ-M decoding on Viterbi output
+//! bits before deframing. To interoperate, we encode CADU bits with NRZ-M
+//! before convolutional coding.
 /// NRZ-M encode a packed bitstream (MSB-first) while preserving continuity.
 ///
 /// `last_bit` is the previous encoded bit and must be kept across consecutive

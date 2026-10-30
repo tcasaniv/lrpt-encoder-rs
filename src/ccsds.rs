@@ -1,11 +1,11 @@
-/// CCSDS Space Data Link Protocol implementation
+﻿/// CCSDS Space Data Link Protocol implementation
 ///
 /// Implements the packet/frame structure used by Meteor-M satellites:
 /// - CCSDS Source Packets (Space Packet Protocol)
 /// - MPDU (Multiplexing Protocol Data Unit)
 /// - VCDU (Virtual Channel Data Unit)
 ///
-/// Frame structure: VCDU(892 bytes) → RS → Scramble → ASM → Conv → QPSK
+/// Frame structure: VCDU(892 bytes) â†’ RS â†’ Scramble â†’ ASM â†’ Conv â†’ QPSK
 use crate::constants::*;
 
 /// Build a CCSDS source packet from a payload.
@@ -110,9 +110,9 @@ pub fn build_msumr_telemetry_packet(
 /// VCDU builder - multiplexes source packets into fixed-size VCDUs.
 ///
 /// Supports two modes:
-/// - One-shot: [`multiplex`] takes a full list of packets and returns all VCDUs.
-/// - Streaming: [`push_packet`] to add packets incrementally, [`drain_vcdus`]
-///   to emit complete VCDUs so far, and [`finalize`] to pad and emit the
+/// - One-shot: `multiplex` takes a full list of packets and returns all VCDUs.
+/// - Streaming: `push_packet` to add packets incrementally, `drain_vcdus`
+///   to emit complete VCDUs so far, and `finalize` to pad and emit the
 ///   last partial frame.
 pub struct VcduBuilder {
     scid: u8,
@@ -266,7 +266,7 @@ pub fn build_cadu(vcdu: &[u8]) -> Vec<u8> {
 
     assert_eq!(vcdu.len(), VCDU_DATA_SIZE);
 
-    // 1. Reed-Solomon encode (892 → 1020 bytes)
+    // 1. Reed-Solomon encode (892 â†’ 1020 bytes)
     let mut coded = reed_solomon::encode_frame(vcdu);
     assert_eq!(coded.len(), CODED_FRAME_SIZE);
 

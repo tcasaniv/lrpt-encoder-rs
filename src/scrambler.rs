@@ -1,14 +1,13 @@
-/// CCSDS pseudo-random scrambler
-///
-/// Polynomial: x^8 + x^7 + x^5 + x^3 + 1
-/// Initial state: 0xFF (all ones)
-/// Applied to coded frame data (after RS, excluding ASM)
-/// PN sequence period: 255 bytes
-///
-/// Register uses left-shift with output = register state (byte-at-a-time).
-/// Feedback taps at bits 0, 2, 4, 7 corresponding to the recurrence:
-///   s_n = s_{n-1} + s_{n-3} + s_{n-5} + s_{n-8}
-
+﻿//! CCSDS pseudo-random scrambler
+//!
+//! Polynomial: x^8 + x^7 + x^5 + x^3 + 1
+//! Initial state: 0xFF (all ones)
+//! Applied to coded frame data (after RS, excluding ASM)
+//! PN sequence period: 255 bytes
+//!
+//! Register uses left-shift with output = register state (byte-at-a-time).
+//! Feedback taps at bits 0, 2, 4, 7 corresponding to the recurrence:
+//!   s_n = s_{n-1} + s_{n-3} + s_{n-5} + s_{n-8}
 /// Apply CCSDS scrambling to data in-place
 pub fn ccsds_scramble(data: &mut [u8]) {
     let mut sr: u8 = 0xFF;

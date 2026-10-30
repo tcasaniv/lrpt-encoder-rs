@@ -1,4 +1,4 @@
-pub mod ccsds;
+﻿pub mod ccsds;
 pub mod compression;
 pub mod constants;
 pub mod convolutional;
@@ -14,7 +14,7 @@ pub use constants::*;
 use image::GenericImageView;
 use std::path::Path;
 
-/// Configuración de codificación LRPT
+/// ConfiguraciÃ³n de codificaciÃ³n LRPT
 #[derive(Debug, Clone)]
 pub struct LrptConfig {
     pub quality: u8,
@@ -123,7 +123,7 @@ pub fn encode_lrpt_channels(
     (encoded_cadus, iq_samples)
 }
 
-/// Procesa imágenes en disco (canal 1, 2 y 3 opcionales, o RGB) y genera salida WAV o RAW I/Q
+/// Procesa imÃ¡genes en disco (canal 1, 2 y 3 opcionales, o RGB) y genera salida WAV o RAW I/Q
 pub fn process_lrpt_files<P: AsRef<Path>>(
     input_path: P,
     input_ch2: Option<P>,
@@ -172,11 +172,17 @@ pub fn process_lrpt_files<P: AsRef<Path>>(
 }
 
 // -------------------------------------------------------------
-// Interfaz C-ABI (para librerías dinámicas .dll / .so / FFI C)
+// Interfaz C-ABI (para librerÃ­as dinÃ¡micas .dll / .so / FFI C)
 // -------------------------------------------------------------
 use std::ffi::CStr;
 use std::os::raw::c_char;
 
+/// C-ABI entry point to process image files into LRPT baseband I/Q audio.
+///
+/// # Safety
+///
+/// The caller must ensure that input_ch1_path is a non-null, valid C string.
+/// If input_ch2_path, input_ch3_path, or out_wav_path are non-null, they must also point to valid C strings.
 #[no_mangle]
 pub unsafe extern "C" fn lrpt_process_files(
     input_ch1_path: *const c_char,
