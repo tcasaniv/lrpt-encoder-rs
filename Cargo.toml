@@ -2,13 +2,24 @@
 name = "lrpt-encoder"
 version = "0.1.0"
 edition = "2021"
-authors = ["APT-Tx / LRPT Contributors"]
-description = "Encode images into Meteor-M N2-4 LRPT (Low Rate Picture Transmission) digital signals"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/apt-tx/lrpt-encoder-rs"
+authors = ["Terry Joel Casani Valencia"]
+description = "Encode images into Meteor-M N2-4 LRPT (Low Rate Picture Transmission) digital signals and OQPSK baseband I/Q"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/tcasaniv/lrpt-encoder-rs"
+homepage = "https://github.com/tcasaniv/lrpt-encoder-rs"
+documentation = "https://docs.rs/lrpt-encoder"
 readme = "README.md"
 keywords = ["lrpt", "meteor-m", "satellite", "sdr", "dsp"]
 categories = ["multimedia::encoding", "science"]
+exclude = [
+    "/.github",
+    "/dist",
+    "*.wav",
+    "*.png",
+    "*.bin",
+    "*.raw",
+    "*.cadu"
+]
 
 [lib]
 name = "lrpt_encoder"
